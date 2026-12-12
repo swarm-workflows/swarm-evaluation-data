@@ -11,6 +11,7 @@ SwarmAgents repository under `docs/results/frozen-0bceb349/`.
 | `collect-review.tgz` | The same collector output for the 63 review-ablation runs: `partA` (Snow instance limit 64/256), `partB` (PBFT Mesh-180, larger send pool), `partC/<cell>` (arrival-rate sweep, limit 16), `sweep64/<cell>` and `sweep64p7` (sweep at limit 64), `control` (same-session control at 16) | about 0.2 GB |
 | `collect-beta.tgz` | Collector output for the Snow re-run campaign `isc27-beta` (168 runs, 6-9 Dec 2026; SwarmAgents `75408167`, and `008d02e1` for Hier-990 and later cells) plus the P/S Hier-270 cell from `isc27-rerun`. See "The Snow re-run" below | about 0.6 GB |
 | `collect-followup.tgz` | Collector output for the five follow-up campaigns of 9-12 Dec 2026 (117 runs): `isc27-tables`, `isc27-claim`, `isc27-rule`, `isc27-pp`, `isc27-sweep`, plus the per-tier job CSVs of the 18 Hier-990 runs of `isc27-tables`. See "The follow-up campaigns" below | about 0.35 GB |
+| `raw-followup/raw-isc27-{tables,claim,rule,pp,sweep}.tgz` | The raw run trees of the same five campaigns: per run, the agent logs, `metrics.json`, `run_meta.json`, `rtt_matrix.json`, `arrivals.json`, the per-level job CSVs and the staged base config. Plots (`*.png`, `*.pdf`) are left out. `SHA256SUMS` beside them. See "The follow-up campaigns" below | about 14 GB (1.3 GB packed; `tables` alone is 9.4 GB) |
 | `workloads.tgz` | The job sets the runs replayed: `replay-golden` (2,222 records, the source of every simulated set), the per-fleet sets `jobs_600` to `jobs_8000`, the job-mix-shift set, and the job records of the two mixed real-workflow sets. Its own `README.md` gives how each was built | about 115 MB |
 | `workload-sources.tgz` | The rest of the former `runs-new/` tree: the raw Pegasus trace set `pegasus-trace-809` with its source profile, its per-file variant, the real-execution set `execution-golden`, and `build_golden.py`, which builds `replay-golden` from the two source sets. No result in the paper uses these directly. Four metadata files had a local source path shortened when archived | about 60 MB |
 
@@ -56,7 +57,7 @@ included. They are on the database node under `/root/SwarmAgents/runs/campaign-i
 Five campaigns run after the Snow re-run, 9-12 Dec 2026, each with 3 runs per cell. For `isc27-tables`,
 `isc27-claim` and `isc27-rule`, the per-cell summaries, the validity flags and the map from paper
 numbers to cells are in SwarmAgents under `docs/results/isc27-{tables,claim,rule}-077990ba/`.
-`isc27-pp` and `isc27-sweep` have no results folder there.
+`isc27-pp` and `isc27-sweep` are in `docs/results/isc27-pp/` and `docs/results/isc27-sweep/`.
 
 | Path in the archive | Runs | Contents |
 |---|---|---|
@@ -84,6 +85,31 @@ Notes:
 - The description of `ppq/` and `pp/` is read from the cell names and the collection times. No note
   made at the time records it.
 
-The raw run trees are not included. They are on the database node under
-`/root/SwarmAgents/runs/campaign-isc27-{tables,claim,rule,pp,sweep}/`, with the agent logs that
-`docs/results/isc27-tables-077990ba/snow_instances.py` reads.
+`isc27-pp` and `isc27-sweep` are summarised in SwarmAgents under `docs/results/isc27-pp/` and
+`docs/results/isc27-sweep/`.
+
+### Raw run trees (`raw-followup/`)
+
+One archive per campaign, each unpacking to `campaign-isc27-<name>/<cell>/runNN/`, as on the database
+node under `/root/SwarmAgents/runs/`. They hold what the collector output does not: the agent logs
+(read by `docs/results/isc27-tables-077990ba/snow_instances.py`) and the per-level job CSVs (read by
+`tier_stages.py` and `group_load.py`).
+
+| Archive | Runs | Packed | Unpacked |
+|---|---|---|---|
+| `raw-isc27-tables.tgz` | 36 | 874 MB | 9.4 GB |
+| `raw-isc27-rule.tgz` | 24 | 170 MB | 1.9 GB |
+| `raw-isc27-pp.tgz` | 27 | 160 MB | 1.6 GB |
+| `raw-isc27-claim.tgz` | 15 | 67 MB | 0.8 GB |
+| `raw-isc27-sweep.tgz` | 18 | 56 MB | 0.6 GB |
+
+- Beside each run directory are the driver's log of that run (`runNN.log`) and, for the partition and
+  outage cells of `isc27-pp`, the companion's log and record (`runNN.companion.log`,
+  `runNN.partition.json`). No run of these campaigns was retried.
+- Each Mesh-120 run directory of `isc27-tables` holds 30 agent logs left from the previous run of the
+  campaign, beside the 120 of its own. `snow_instances.py` skips them by start time.
+- Before packing, the trees were searched for private keys, API keys and the staging token, with no
+  match.
+
+The raw run trees of the frozen campaign, the review ablations and the Snow re-run (`isc27-beta`,
+`isc27-rerun`) are still not included.
