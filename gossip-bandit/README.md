@@ -10,6 +10,7 @@ SwarmAgents repository under `docs/results/frozen-0bceb349/`.
 | `collect-frozen.tgz` | `collect-frozen/<source>/{runs_wide,runs_tidy,config_agg,decisions,job_rtt,events_summary}.csv` for the 521 frozen runs, the RTT-bin tables (`e3a-*`), the real-workflow comparison (`t6`) and the collection logs | about 0.9 GB |
 | `collect-review.tgz` | The same collector output for the 63 review-ablation runs: `partA` (Snow instance limit 64/256), `partB` (PBFT Mesh-180, larger send pool), `partC/<cell>` (arrival-rate sweep, limit 16), `sweep64/<cell>` and `sweep64p7` (sweep at limit 64), `control` (same-session control at 16) | about 0.2 GB |
 | `collect-beta.tgz` | Collector output for the Snow re-run campaign `isc27-beta` (168 runs, 6-9 Dec 2026; SwarmAgents `75408167`, and `008d02e1` for Hier-990 and later cells) plus the P/S Hier-270 cell from `isc27-rerun`. See "The Snow re-run" below | about 0.6 GB |
+| `collect-followup.tgz` | Collector output for the five follow-up campaigns of 9-12 Dec 2026 (117 runs): `isc27-tables`, `isc27-claim`, `isc27-rule`, `isc27-pp`, `isc27-sweep`, plus the per-tier job CSVs of the 18 Hier-990 runs of `isc27-tables`. See "The follow-up campaigns" below | about 0.35 GB |
 | `workloads.tgz` | The job sets the runs replayed: `replay-golden` (2,222 records, the source of every simulated set), the per-fleet sets `jobs_600` to `jobs_8000`, the job-mix-shift set, and the job records of the two mixed real-workflow sets. Its own `README.md` gives how each was built | about 115 MB |
 | `workload-sources.tgz` | The rest of the former `runs-new/` tree: the raw Pegasus trace set `pegasus-trace-809` with its source profile, its per-file variant, the real-execution set `execution-golden`, and `build_golden.py`, which builds `replay-golden` from the two source sets. No result in the paper uses these directly. Four metadata files had a local source path shortened when archived | about 60 MB |
 
@@ -49,3 +50,40 @@ paper numbers to cells are in SwarmAgents under `docs/results/isc27-beta-7540816
 
 The raw run trees (agent logs, per-level job CSVs, `run_meta.json`, `rtt_matrix.json` per run) are not
 included. They are on the database node under `/root/SwarmAgents/runs/campaign-isc27-beta/`.
+
+## The follow-up campaigns (`collect-followup.tgz`)
+
+Five campaigns run after the Snow re-run, 9-12 Dec 2026, each with 3 runs per cell. For `isc27-tables`,
+`isc27-claim` and `isc27-rule`, the per-cell summaries, the validity flags and the map from paper
+numbers to cells are in SwarmAgents under `docs/results/isc27-{tables,claim,rule}-077990ba/`.
+`isc27-pp` and `isc27-sweep` have no results folder there.
+
+| Path in the archive | Runs | Contents |
+|---|---|---|
+| `isc27-tables/` | 36 | Flat Mesh-90/120/180 under Poisson arrivals at 3 jobs/s, both engines, and Hier-990 with the engine set per tier: P/S and S/P under burst, and all four combinations under Poisson arrivals at 10 jobs/s |
+| `isc27-claim/` | 15 | Snow with the vote disabled (claim-only): Mesh-90 burst, Hier-90 and Hier-270 under burst and Poisson arrivals |
+| `isc27-rule/` | 24 | The fixed delegation rule in place of the bandit, with the failure rate kept per job type and per group, Hier-90 and Hier-270, both engines |
+| `isc27-pp/pp2/` | 21 | PBFT at both tiers, re-run on the re-run's code: Hier-30, Hier-90 and Hier-270 analytic under burst, Hier-90 and Hier-270 under Poisson arrivals (3 and 7 jobs/s), Hier-270 LinUCB, and the Hier-90 lost-worker cell (`e7f`) |
+| `isc27-pp/pp3/` | 6 | The same campaign: the Hier-30 partition cell (`e6`) and the Hier-90 scheduler-outage cell (`e7c`) |
+| `isc27-pp/ppq/` | 3 | An earlier collection of the first cell of that campaign (`e0-hier90-pbft-analytic`), taken while it was running. `pp2/` holds the same cell |
+| `isc27-pp/pp/` | 1 | One pilot run at Hier-90 under Poisson arrivals (`pilot-poisson-26cbbf1d`), not a campaign cell |
+| `isc27-sweep/` | 18 | Arrival-rate sweep at Hier-90: Poisson arrivals at 2, 4 and 5 jobs/s, both engines |
+| `hier990-tier-jobs/<cell>/<run>/` | 18 | `level0_jobs.csv`, `level1_jobs.csv`, `level2_jobs.csv` and `run_meta.json` of every Hier-990 run of `isc27-tables`. `docs/results/isc27-tables-077990ba/tier_stages.py` computes the wait, decision and hand-off time of each tier from these |
+| `logs/` | | `campaign_state-<campaign>.json`, the campaign logs (`campaign-<campaign>.out`) and the collection logs |
+
+Each collection is `evaluation/collect.py` over hardlinked copies of the final run directories:
+`runs_wide`, `runs_tidy`, `config_agg` (absent where no parameter varies), `decisions` and `job_rtt`.
+The `campaign` and `root` columns therefore name the copy (`tables-root`, `claim-root`, ...), not the
+campaign.
+
+Notes:
+
+- In `isc27-tables`, the three `e10-mesh180-pbft-analytic-poisson3` runs ended on the 3,600 s runtime
+  limit. Their completion is `jobs_completed` over `jobs_offered`, since `completion_pct_of_seen` is
+  measured against the jobs the run had seen when it stopped.
+- The description of `ppq/` and `pp/` is read from the cell names and the collection times. No note
+  made at the time records it.
+
+The raw run trees are not included. They are on the database node under
+`/root/SwarmAgents/runs/campaign-isc27-{tables,claim,rule,pp,sweep}/`, with the agent logs that
+`docs/results/isc27-tables-077990ba/snow_instances.py` reads.
